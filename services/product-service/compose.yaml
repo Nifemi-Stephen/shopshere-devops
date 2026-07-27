@@ -1,0 +1,51 @@
+services:
+  product-postgres:
+    image: postgres:17-alpine
+    container_name: product-postgres
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - product_postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    restart: unless-stopped
+
+  product-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: shopverse/product-service:v1
+    container_name: product-service
+
+    depends_on:
+      product-postgres:
+        condition: service_healthy
+
+    environment:
+      PORT: ${PORT}
+      NODE_ENV: production
+      environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@product-postgres:5432/${POSTGRES_DB}?schema=public
+      CORS_ORIGIN: ${CORS_ORIGIN}
+
+    ports:
+      - "3002:3002"
+
+    restart: unless-stopped
+
+volumes:
+  product_postgres_data:
