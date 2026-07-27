@@ -18,7 +18,7 @@ It is responsible for:
 
 ## Requirements
 
-- Node.js 22 LTS
+- Node.js 24 LTS
 - npm 11+
 
 ---
