@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Inventory {
+  id               String @id @default(uuid())
+  productId        String @unique
+  quantity         Int    @default(0)
+  reservedQuantity Int    @default(0)
+  reorderLevel     Int    @default(10)
+
+  transactions InventoryTransaction[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([productId])
+}
+
+model InventoryTransaction {
+  id String @id @default(uuid())
+
+  inventoryId String
+  inventory   Inventory @relation(fields: [inventoryId], references: [id])
+
+  type TransactionType
+
+  quantity Int
+
+  reference String?
+
+  createdAt DateTime @default(now())
+
+  @@index([inventoryId])
+}
+
+enum TransactionType {
+  IN
+  OUT
+  RESERVE
+  RELEASE
+  ADJUSTMENT
+}
